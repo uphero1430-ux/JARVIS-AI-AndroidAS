@@ -109,8 +109,11 @@ fun JarvisScreen() {
                     message = spokenText
                     status = "COMMAND RECEIVED"
 
+                 val reply = CommandHandler.handle(context, spokenText)
+                    message = reply
+
                     tts.speak(
-                        "Aapne kaha $spokenText",
+                        reply,
                         TextToSpeech.QUEUE_FLUSH,
                         null,
                         "jarvis_reply"

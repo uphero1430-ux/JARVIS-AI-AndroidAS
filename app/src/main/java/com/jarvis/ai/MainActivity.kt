@@ -16,7 +16,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -68,7 +68,6 @@ fun JarvisScreen() {
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
             )
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         }
     }
 
@@ -97,6 +96,7 @@ fun JarvisScreen() {
             }
 
             override fun onResults(results: Bundle?) {
+
                 listening = false
 
                 val words = results?.getStringArrayList(
@@ -106,18 +106,23 @@ fun JarvisScreen() {
                 val spokenText = words?.firstOrNull()
 
                 if (!spokenText.isNullOrBlank()) {
-                    message = spokenText
-                    status = "COMMAND RECEIVED"
 
-                 val reply = CommandHandler.handle(context, spokenText)
-                    message = reply
+                    message = spokenText
+                    status = "UNDERSTANDING COMMAND..."
+
+                    val response =
+                        JarvisCommandRouter.handle(spokenText)
+
+                    message = response
+                    status = "COMMAND PROCESSED"
 
                     tts.speak(
-                        reply,
+                        response,
                         TextToSpeech.QUEUE_FLUSH,
                         null,
                         "jarvis_reply"
                     )
+
                 } else {
                     status = "NO VOICE DETECTED"
                 }
@@ -139,6 +144,7 @@ fun JarvisScreen() {
         rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { granted ->
+
             if (granted) {
                 listening = true
                 recognizer?.startListening(speechIntent)
@@ -151,7 +157,7 @@ fun JarvisScreen() {
         colors = listOf(
             Color(0xFF07172B),
             Color(0xFF020611),
-            Color(0xFF000000)
+            Color.Black
         )
     )
 
@@ -167,6 +173,7 @@ fun JarvisScreen() {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
             Spacer(modifier = Modifier.height(25.dp))
 
             Text(
@@ -191,20 +198,14 @@ fun JarvisScreen() {
             Box(
                 modifier = Modifier
                     .size(210.dp)
-                    .background(
-                        Color(0xFF092D49),
-                        CircleShape
-                    ),
+                    .background(Color(0xFF092D49), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
 
                 Box(
                     modifier = Modifier
                         .size(165.dp)
-                        .background(
-                            Color(0xFF10547A),
-                            CircleShape
-                        ),
+                        .background(Color(0xFF10547A), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
 
@@ -241,28 +242,34 @@ fun JarvisScreen() {
 
             Button(
                 onClick = {
+
                     if (recognizer == null) {
+
                         status = "VOICE RECOGNITION NOT AVAILABLE"
+
                     } else if (
                         context.checkSelfPermission(
                             Manifest.permission.RECORD_AUDIO
                         ) == PackageManager.PERMISSION_GRANTED
                     ) {
+
                         listening = true
                         recognizer.startListening(speechIntent)
+
                     } else {
+
                         permissionLauncher.launch(
                             Manifest.permission.RECORD_AUDIO
                         )
                     }
                 },
-                modifier = Modifier
-                    .size(110.dp),
+                modifier = Modifier.size(110.dp),
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF087EA4)
                 )
             ) {
+
                 Text(
                     text = "🎙",
                     fontSize = 42.sp
